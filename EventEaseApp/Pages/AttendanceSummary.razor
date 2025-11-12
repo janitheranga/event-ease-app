@@ -1,0 +1,29 @@
+@page "/attendance"
+@inject EventEaseApp.Services.EventService EventService
+@inject EventEaseApp.Services.AttendanceService AttendanceService
+
+<h3>Attendance Summary</h3>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Event</th>
+            <th>Date</th>
+            <th>Location</th>
+            <th>Attendees</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var e in EventService.GetAll())
+        {
+            <tr @key="e.Id">
+                <td>@e.Name</td>
+                <td>@e.Date.ToString("g")</td>
+                <td>@e.Location</td>
+                <td>@AttendanceService.GetCount(e.Id)</td>
+                <td><a class="btn btn-link" href="@($"/attendance/{e.Id}")">Details</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,42 @@
+@page "/events"
+@using EventEaseApp.Models
+@using Microsoft.AspNetCore.Components.Web.Virtualization
+@inject EventEaseApp.Services.EventService EventService
+@inject EventEaseApp.Services.AttendanceService AttendanceService
+
+<h3>Events</h3>
+
+<Virtualize ItemsProvider="LoadEvents" ItemSize="120">
+    <ItemContent Context="ev">
+        <div class="mb-2" @key="ev.Id">
+            <div class="d-flex align-items-start">
+                <div class="flex-grow-1">
+                    <h5><i class="bi bi-calendar-event me-2"></i>@ev.Name</h5>
+                    <div>@ev.Date.ToFriendlyString() • <i class="bi bi-geo-alt-fill"></i> @ev.Location</div>
+                </div>
+                <div class="text-end ms-3">
+                    <div><span class="badge bg-primary">Attendees: @AttendanceService.GetCount(ev.Id)</span></div>
+                    <a class="btn btn-link" href="@($"/events/{ev.Id}")"><i class="bi bi-info-circle"></i> Details</a>
+                    <a class="btn btn-link" href="@($"/registration/{ev.Id}")"><i class="bi bi-person-plus"></i>
+                        Register</a>
+                </div>
+            </div>
+        </div>
+    </ItemContent>
+</Virtualize>
+
+@code {
+    private IReadOnlyList<EventModel> _all = Array.Empty<EventModel>();
+
+    protected override void OnInitialized()
+    {
+        _all = EventService.GetAll();
+    }
+
+    private ValueTask<ItemsProviderResult<EventModel>> LoadEvents(ItemsProviderRequest request)
+    {
+        var total = _all.Count;
+        var items = _all.Skip(request.StartIndex).Take(request.Count).ToArray();
+        return new ValueTask<ItemsProviderResult<EventModel>>(new ItemsProviderResult<EventModel>(items, total));
+    }
+}

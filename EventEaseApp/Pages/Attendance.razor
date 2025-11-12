@@ -1,0 +1,40 @@
+@page "/attendance/{EventId:guid}"
+@inject EventEaseApp.Services.AttendanceService AttendanceService
+@inject EventEaseApp.Services.EventService EventService
+
+<h3>Attendance</h3>
+
+@if (ev == null)
+{
+    <p>Event not found.</p>
+}
+else
+{
+    <p><strong>@ev.Name</strong></p>
+    <p>Current attendees: <strong>@AttendanceService.GetCount(ev.Id)</strong></p>
+    <ul>
+        @foreach (var reg in regs)
+        {
+            <li>@reg.Name — @reg.Email</li>
+        }
+    </ul>
+    <a class="btn btn-link" href="@($"/events/{ev.Id}")">Back to event</a>
+}
+
+@code {
+    [Parameter]
+    public Guid EventId { get; set; }
+
+    private EventEaseApp.Models.EventModel? ev;
+    private IReadOnlyList<EventEaseApp.Models.RegistrationModel> regs =
+    Array.Empty<EventEaseApp.Models.RegistrationModel>();
+
+    [Inject]
+    public EventEaseApp.Services.RegistrationService RegistrationService { get; set; } = null!;
+
+    protected override void OnInitialized()
+    {
+        ev = EventService.Get(EventId);
+        regs = RegistrationService.GetByEvent(EventId);
+    }
+}

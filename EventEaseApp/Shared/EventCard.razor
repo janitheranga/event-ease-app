@@ -1,0 +1,65 @@
+@using EventEaseApp.Models
+@using Microsoft.AspNetCore.Components.Forms
+
+<EditForm Model="InternalEvent" OnValidSubmit="HandleValidSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="card mb-2 p-2">
+        <InputText class="form-control mb-1" @bind-Value="InternalEvent.Name" placeholder="Event name" />
+
+        <InputDate class="form-control mb-1" @bind-Value="InternalEvent.Date" />
+
+        <InputText class="form-control mb-1" @bind-Value="InternalEvent.Location" placeholder="Location" />
+
+        <div class="d-flex justify-content-between">
+            <button class="btn btn-primary" type="submit">Save</button>
+            <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancel</button>
+        </div>
+    </div>
+</EditForm>
+
+@code {
+    [Parameter]
+    public EventModel Event { get; set; } = new EventModel();
+
+    // Supports two-way binding: parent can use bind-Event
+    [Parameter]
+    public EventCallback<EventModel> EventChanged { get; set; }
+
+    // Work on a shallow copy to allow canceling edits
+    private EventModel InternalEvent { get; set; } = new EventModel();
+
+    protected override void OnParametersSet()
+    {
+        InternalEvent = new EventModel
+        {
+            Id = Event.Id,
+            Name = Event.Name,
+            Date = Event.Date,
+            Location = Event.Location,
+            Attendees = Event.Attendees
+        };
+    }
+
+    private async Task HandleValidSubmit()
+    {
+        // propagate changes back to parent
+        Event.Name = InternalEvent.Name;
+        Event.Date = InternalEvent.Date;
+        Event.Location = InternalEvent.Location;
+        await EventChanged.InvokeAsync(Event);
+    }
+
+    private void Cancel()
+    {
+        InternalEvent = new EventModel
+        {
+            Id = Event.Id,
+            Name = Event.Name,
+            Date = Event.Date,
+            Location = Event.Location,
+            Attendees = Event.Attendees
+        };
+    }
+}

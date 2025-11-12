@@ -1,0 +1,40 @@
+@page "/registration/{EventId:guid}"
+@using EventEaseApp.Models
+@inject EventEaseApp.Services.EventService EventService
+@inject NavigationManager Nav
+
+<h3>Register for event</h3>
+
+@if (ev == null)
+{
+    <p>Event not found.</p>
+}
+else
+{
+    <p><strong>@ev.Name</strong> — @ev.Date.ToFriendlyString() at @ev.Location</p>
+    <RegistrationForm Model="registration" OnRegistered="OnRegistered" OnCanceled="OnCanceled" />
+}
+
+@code {
+    [Parameter]
+    public Guid EventId { get; set; }
+
+    private EventModel? ev;
+    private RegistrationModel registration = new RegistrationModel();
+
+    protected override void OnInitialized()
+    {
+        ev = EventService.Get(EventId);
+        registration.EventId = EventId;
+    }
+
+    private void OnRegistered()
+    {
+        Nav.NavigateTo($"/attendance/{EventId}");
+    }
+
+    private void OnCanceled()
+    {
+        Nav.NavigateTo($"/events/{EventId}");
+    }
+}

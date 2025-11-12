@@ -1,0 +1,10 @@
+﻿@page "/counter"
+@inject NavigationManager Nav
+
+@code {
+    protected override void OnInitialized()
+    {
+        // counter page removed/unused — redirect to home to avoid stale sample pages
+        Nav.NavigateTo("/");
+    }
+}

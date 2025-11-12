@@ -1,0 +1,81 @@
+@page "/events/{Id:guid}"
+@using EventEaseApp.Models
+@inject EventEaseApp.Services.EventService EventService
+@inject EventEaseApp.Services.AttendanceService AttendanceService
+@inject NavigationManager Nav
+@inject EventEaseApp.Services.SessionState SessionState
+
+<h3>Event details</h3>
+
+@if (ev == null)
+{
+    <p>Event not found</p>
+}
+else
+{
+    <EventCard @bind-Event="ev" />
+    <div class="mt-2">
+        <strong>Attendees:</strong> @AttendanceService.GetCount(ev.Id)
+    </div>
+    <div class="mt-2">
+        <button class="btn btn-primary me-2" @onclick="OpenRegisterModal"><i class="bi bi-person-plus"></i>
+            Register</button>
+        <a class="btn btn-link" href="@($"/registration/{ev.Id}")">Open full registration page</a>
+    </div>
+
+    <Modal Title="@($"Register for {ev.Name}")" Visible="@showModal" VisibleChanged="@OnModalVisibleChanged">
+        <RegistrationForm Model="registrationModel" OnRegistered="OnRegistered" OnCanceled="OnCanceled" />
+    </Modal>
+}
+
+@code {
+    [Parameter]
+    public Guid Id { get; set; }
+
+    private EventModel? ev;
+    private bool showModal = false;
+    private RegistrationModel registrationModel = new RegistrationModel();
+
+    protected override void OnInitialized()
+    {
+        ev = EventService.Get(Id);
+        // initialize session state (safe to call, ignores errors)
+        _ = SessionState.InitializeAsync();
+        if (ev != null)
+        {
+            registrationModel.EventId = ev.Id;
+            // prefill name from session if available
+            if (!string.IsNullOrEmpty(SessionState.UserName)) registrationModel.Name = SessionState.UserName;
+        }
+    }
+
+    private void GoToRegister() => Nav.NavigateTo($"/registration/{Id}");
+
+    private void OpenRegisterModal()
+    {
+        showModal = true;
+    }
+
+    private Task OnModalVisibleChanged(bool visible)
+    {
+        showModal = visible;
+        return Task.CompletedTask;
+    }
+
+    private async Task OnRegistered()
+    {
+        // persist user to session
+        if (!string.IsNullOrEmpty(registrationModel.Name))
+        {
+            await SessionState.SetUserAsync(registrationModel.Name);
+        }
+        showModal = false;
+        Nav.NavigateTo($"/attendance/{Id}");
+    }
+
+    private Task OnCanceled()
+    {
+        showModal = false;
+        return Task.CompletedTask;
+    }
+}

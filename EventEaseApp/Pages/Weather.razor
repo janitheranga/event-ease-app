@@ -1,0 +1,10 @@
+﻿@page "/weather"
+@inject NavigationManager Nav
+
+@code {
+    protected override void OnInitialized()
+    {
+        // Weather sample removed. Redirect to home to avoid shipping unused sample assets.
+        Nav.NavigateTo("/");
+    }
+}
